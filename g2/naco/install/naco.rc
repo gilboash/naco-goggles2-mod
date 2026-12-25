@@ -1,0 +1,10 @@
+# /vendor/etc/init/naco.rc - overrides the stock dji_glasses service to preload the NACO touch listener.
+# Android 9 init parses /vendor/etc/init after /system/etc/init; the `override` keyword makes this definition
+# replace /system/etc/init/dji_glasses.rc. Only the LD_PRELOAD line is added; everything else matches the stock
+# service. The stock `on property:dji.glasses_service=*` triggers are untouched and keep working.
+# Reversible: delete this file (and /vendor/odji) and reboot to restore the stock UI exactly.
+service dji_glasses /system/bin/dji_glasses -g -f
+    override
+    disabled
+    user root
+    setenv LD_PRELOAD /vendor/odji/naco_hook_g2.so

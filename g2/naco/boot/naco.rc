@@ -1,0 +1,12 @@
+# NACO G2 touch-watcher service. Loaded at boot by the /cache/upgrade_test trigger (ctl.loadrc). Starts only the
+# touch listener; NACO itself (radio, daemon, viewer) starts when the touchpad is held 3 s. The binary
+# /cache/naco/naco_keywatch_g2 is labelled into a DJI domain that has kmem_device (so it can switch permissive),
+# so init runs it in that domain. See g2/docs/G2-BOOT-LAUNCH.md.
+service naco_watch /cache/naco/naco_keywatch_g2
+    user root
+    group root system input
+    oneshot
+    disabled
+
+on property:dji.naco.boot=1
+    start naco_watch

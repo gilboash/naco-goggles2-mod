@@ -1,0 +1,8 @@
+# build + release outputs
+build/
+dist/
+# python
+__pycache__/
+*.pyc
+# macOS
+.DS_Store

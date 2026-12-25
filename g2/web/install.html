@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NACO G2 installer</title>
+<style>
+  :root { --bg: #111418; --panel: #1a1f26; --line: #2a313b; --text: #e6e9ee; --dim: #8b95a3; --acc: #ffb020; --ok: #5fd38d; --err: #ff6b6b; --warn: #ffcf5a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 20px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .04em; }
+  h1 b { color: var(--acc); }
+  .sub { color: var(--dim); margin: 0 0 22px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 0 0 14px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin: 0 0 10px; font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button { background: #2b3340; color: var(--text); border: 1px solid #3a4452; border-radius: 7px; padding: 9px 16px; font: inherit; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--acc); }
+  button.main { background: var(--acc); color: #1a1200; border-color: var(--acc); font-weight: 600; }
+  button:disabled { opacity: .45; cursor: default; }
+  label { color: var(--dim); user-select: none; }
+  label input[type=checkbox] { vertical-align: -2px; margin-right: 5px; }
+  input[type=file] { color: var(--dim); font: inherit; max-width: 100%; }
+  select { background: #2b3340; color: var(--text); border: 1px solid #3a4452; border-radius: 7px; padding: 7px 10px; font: inherit; }
+  select:hover { border-color: var(--acc); }
+  .kv { color: var(--dim); } .kv span { color: var(--text); font-variant-numeric: tabular-nums; }
+  #barwrap { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin: 12px 0 0; }
+  #bar { height: 100%; width: 0; background: var(--acc); transition: width .2s; }
+  #log { background: #0b0d10; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; height: 320px; overflow: auto;
+         font: 12.5px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; }
+  #log .ok { color: var(--ok); } #log .err { color: var(--err); } #log .warn { color: var(--warn); } #log .head { color: var(--dim); margin-top: 6px; }
+  ol { margin: 0; padding-left: 20px; color: var(--dim); } ol li { margin: 2px 0; } code { color: var(--text); }
+  ol.steps li { margin: 0 0 10px; } ol.steps b { color: var(--text); } a { color: var(--acc); }
+  .card.risk { border-color: #6b2a2a; background: #241618; } .card.risk h2 { color: var(--err); }
+  .card.risk ul { margin: 0; padding-left: 20px; } .card.risk li { margin: 0 0 6px; } .card.risk b { color: var(--text); }
+  p.lead { margin: 0 0 8px; color: var(--dim); }
+  ul.sys { margin: 0; padding-left: 20px; color: var(--dim); } ul.sys li { margin: 0 0 8px; } ul.sys b { color: var(--text); }
+  .note { color: var(--dim); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1><b>NACO</b> mode installer <span class="note">&middot; DJI Goggles 2</span></h1>
+  <p class="sub">Analog FPV on your own rooted DJI Goggles 2 (e3t_zv900, firmware V01.14 / 10.00.81.97). Receive only; nothing is written to /system, /vendor or the radio's flash, and a power cycle restores stock.</p>
+
+  <div class="card risk">
+    <h2>At your own risk</h2>
+    <ul>
+      <li>Use this only on <b>goggles you own</b>. NACO receives video; don't use anything here to interfere with anyone else's equipment.</li>
+      <li>Rooting, the firmware update and installing NACO go beyond DJI's supported use. It <b>may void your warranty</b>, and DJI's terms may
+          allow them to act on your DJI account. The firmware update <b>can fail</b>; the Goggles 2 have no public recovery, so make a backup first.</li>
+      <li>You do all of it <b>at your own risk</b>. NACO is a hobby beta with <b>no warranty</b>, not affiliated with or endorsed by DJI,
+          and contains no DJI firmware or code.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Your computer and browser</h2>
+    <ul class="sys">
+      <li><b>Browser:</b> desktop <b>Chrome</b> or <b>Microsoft Edge</b>, kept up to date (they talk to USB devices over WebUSB).
+          Not Firefox or Safari, and not phones or tablets. Other Chromium browsers (Brave, Opera, Vivaldi) may block USB access: use Chrome or Edge.</li>
+      <li><b>macOS:</b> nothing to install. Start the page with <code>./install-web.sh</code> in the package folder.</li>
+      <li><b>Windows 10/11:</b> start the page by double-clicking <code>install-web.bat</code>. Chrome needs the <b>WinUSB</b> driver on the goggles' ADB connection (one time):
+          run <a href="https://zadig.akeo.ie" target="_blank" rel="noopener">Zadig</a>, choose <b>Options &rarr; List All Devices</b>, pick the goggles' ADB entry
+          (vendor <code>2CA3</code>), choose <b>WinUSB</b> and click <b>Install/Replace Driver</b>. <i>Not yet tested by the author on Windows.</i></li>
+      <li><b>Linux:</b> start the page with <code>./install-web.sh</code>. If Connect can't open the goggles, give your user access to USB vendor <code>2ca3</code> (a udev rule).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Step 1 &middot; A rooted Goggles 2 on V01.14 (once)</h2>
+    <p class="lead">NACO's radio patch is written for exactly firmware <b>V01.14 / 10.00.81.97</b> on a <b>rooted</b> Goggles 2, and the installer refuses anything else. Getting there is a one-time procedure, done from this same browser:</p>
+    <ol class="steps">
+      <li>Put the goggles on the rootable firmware <b>V01.05</b> and root them with <a href="https://twotoz.github.io/GxVRX/" target="_blank" rel="noopener">GxVRX</a> (WebUSB, Chrome).
+          GxVRX roots V01.05 only; it plants a marker (<code>/data/enable_uvc</code>) that survives the next update and keeps root.</li>
+      <li>With the marker in place, update to <b>V01.14</b> with <b>DJI Assistant 2 (Consumer)</b>, DJI's own PC tool. Keep the goggles charged and plugged in until it reboots.
+          The goggles then boot rooted on V01.14, with ADB on every power-up.</li>
+      <li>Full step-by-step (backup, downgrade route, verification) is in the project's <code>G2-ROOT-AND-UPGRADE.md</code>. In step 3 below the page shows the build; V01.14 reports <code>10.00.81.97</code>.</li>
+    </ol>
+    <p class="note">This page and package contain no DJI firmware and can't hand you the V01.05 or V01.14 files. Get them from DJI Assistant 2. GxVRX is a separate community project; its own notice and instructions come first.</p>
+  </div>
+
+  <div class="card">
+    <h2>Step 2 &middot; Connect over USB</h2>
+    <p class="lead">A rooted Goggles 2 exposes ADB whenever it is powered. Power it on, wait for the stock menu, and connect it to this computer with a USB-C <b>data</b> cable.</p>
+    <div class="row">
+      <button id="connect" class="main">Connect</button>
+      <button id="disconnect" class="needs">Disconnect</button>
+      <span class="kv">state: <span id="state">not connected</span></span>
+      <span class="kv">&middot; package: <span id="pkg">?</span></span>
+      <span class="kv">&middot; on the goggles: <span id="installed">?</span></span>
+    </div>
+    <p class="note">Chrome lists USB devices: pick the goggles (DJI, vendor <code>2CA3</code>) and Connect. If <code>adb</code> runs on this computer, stop it (<code>adb kill-server</code>): only one program can hold the goggles' USB. If the goggles aren't listed, they didn't boot rooted &mdash; redo step 1.</p>
+  </div>
+
+  <div class="card">
+    <h2>Step 3 &middot; Radio images (your own &mdash; optional, needed for a live picture)</h2>
+    <p class="lead">NACO brings the radio up in <b>receive mode</b> by loading image files into the radio's RAM (a power cycle restores stock). Those images are <b>DJI firmware</b> and are <b>not</b> in this package. If you want a live picture, select the images <b>you baked from your own goggles</b> (the <code>cp_m1_plain.img</code>, <code>normal_adb_plain.img</code>, <code>info_plain.img</code>, <code>tune.bin</code> and <code>SHA256</code> from your image folder). They are verified here and pushed straight to the goggles over USB &mdash; nothing is uploaded anywhere.</p>
+    <div class="row">
+      <input type="file" id="imgfiles" multiple>
+      <button id="loadimg" class="needs">Load radio images</button>
+      <span class="kv">&middot; radio images: <span id="imgstate">?</span></span>
+    </div>
+    <p class="note">Skip this and the software still installs; NACO just won't start a picture until the images are present. The images stay in RAM only and are gone after a reboot. Only ever use images from goggles you own.</p>
+  </div>
+
+  <div class="card">
+    <h2>Step 4 &middot; Install</h2>
+    <div class="row">
+      <button id="install" class="needs main">Install</button>
+      <label>receive gain:
+        <select id="gain">
+          <option value="-50s" selected>hold gain (&minus;50s, recommended)</option>
+          <option value="-60s">hold gain (&minus;60s, for close-in)</option>
+          <option value="stock">stock (DJI's automatic)</option>
+        </select>
+      </label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label><input type="checkbox" id="boot" checked>hold the touchpad 3&nbsp;s after a power-up to start NACO</label>
+      <label><input type="checkbox" id="start">start it now</label>
+      <label><input type="checkbox" id="force">other firmware (not tested)</label>
+    </div>
+    <p class="note">Holding the receive gain stops DJI's link search from stepping into its overloaded top gain (speckled fields). It uses a copy of <b>your own goggles'</b> calibration made in the browser &mdash; <code>/cali</code> is only read, never written, and a power cycle restores DJI's automatic gain. <b>&minus;50s</b> is the tested default (the setting this release was flown with: &minus;50&nbsp;dB held, with the highest rows at &minus;70&nbsp;dB), and it also selects sender mode <code>levw</code> for the colour. Pick <i>stock</i> to leave gain and sender mode to DJI's defaults.</p>
+    <div id="barwrap"><div id="bar"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Other</h2>
+    <div class="row">
+      <button id="check" class="needs">Check</button>
+      <button id="startnow" class="needs">Start now</button>
+      <button id="logs" class="needs">Collect logs</button>
+      <button id="remove" class="needs">Remove NACO</button>
+      <label><input type="checkbox" id="remove-ok">yes, remove</label>
+    </div>
+  </div>
+
+  <div id="log" aria-live="polite"></div>
+  <p class="note">This page talks to the goggles directly from your browser; nothing is sent anywhere else. ADB over WebUSB: Tango (MIT).</p>
+</main>
+<script src="install-web.js"></script>
+</body>
+</html>

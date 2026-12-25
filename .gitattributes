@@ -1,0 +1,5 @@
+# Private disaster-recovery only: the DJI radio images and the prebuilt binary live in this (private)
+# repo, but must NEVER leak into a shareable source tarball. export-ignore keeps them out of
+# `git archive` (make_release.sh's source.tar.gz), so a shared package stays firmware-free.
+g2/install/images/ export-ignore
+g2/install/prebuilt/ export-ignore
