@@ -137,6 +137,10 @@ async function fetchBin(name) {
     if (!r.ok) die("package is incomplete: bin/" + name + " missing (serve this page from the NACO G2 package folder)");
     return new Uint8Array(await r.arrayBuffer());
 }
+async function fetchBinOpt(name) {                   // like fetchBin, but returns null if the file is not in the package (self-contained extras)
+    const r = await fetch("bin/" + name, { cache: "no-store" });
+    return r.ok ? new Uint8Array(await r.arrayBuffer()) : null;
+}
 
 // ---------- steps (as install.sh) ----------
 async function preflight() {
@@ -210,6 +214,7 @@ async function install({ boot, start, force, gain }) {
     for (const [f, mode] of Object.entries(TO_DIR)) { await push(`${DIR}/${f}`, files[f], mode); progress(++n, total); }
     for (const [f, mode] of Object.entries(TO_RADIO)) { await push(`${R}/${f}`, files[f], mode); progress(++n, total); }
     await push(`${DIR}/NACO_VERSION`, text(pkgVersion + "\n"));
+    await loadBundledImages();                       // self-contained package: also install the radio images bundled in bin/radio/ (no-op for a firmware-free build)
     await applyGain(gain);
     if (boot) {
         log("[*] setting up the touch-hold launch (hold the touchpad 3 s to start NACO after a power-up)...");
@@ -256,17 +261,42 @@ async function sha256hex(bytes) {
     const h = await crypto.subtle.digest("SHA-256", bytes);
     return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+function parseSha(shaText) {                        // "<hash>  <name>" lines -> { name: hash }
+    const want = {};
+    for (const line of shaText.split("\n")) {
+        const m = line.trim().match(/^([0-9a-fA-F]{64})\s+\*?(.+)$/);
+        if (m) want[m[2].replace(/^\.\//, "")] = m[1].toLowerCase();
+    }
+    return want;
+}
+async function loadBundledImages() {               // self-contained package: radio images bundled in bin/radio/ -> verify + push them, no file picking
+    const shaBytes = await fetchBinOpt("radio/SHA256");
+    if (!shaBytes) return false;                   // firmware-free build: no bundled images; the user uses the picker below
+    const want = parseSha(new TextDecoder().decode(shaBytes));
+    log("[*] this package bundles the radio images: verifying and pushing them (nothing is sent anywhere else)...");
+    await sh(`mkdir -p ${R}`);
+    let n = 0; const names = [...IMG_FILES, "SHA256"];
+    for (const name of names) {
+        const bytes = name === "SHA256" ? shaBytes : await fetchBin("radio/" + name);
+        if (name !== "SHA256") {
+            if (!(name in want)) die(`bundled image ${name} is not listed in bin/radio/SHA256`);
+            const got = await sha256hex(bytes);
+            if (got !== want[name]) die(`bundled image ${name} fails its SHA256 (got ${got.slice(0, 12)}...)`);
+        }
+        await push(`${R}/${name}`, bytes, 0o644); progress(++n, names.length);
+    }
+    const ok = await radioPresent();
+    log(ok ? "radio images installed and verified on the goggles." : "[!] images pushed but the on-device SHA256 check did not pass.", ok ? "ok" : "warn");
+    const el = $("imgstate"); if (el) el.textContent = ok ? "loaded (bundled)" : "mismatch";
+    return true;
+}
 async function loadImages(fileList) {
     if (!adb) die("Connect first.");
     const picked = {}; for (const f of fileList) picked[f.name] = f;
     const shaFile = picked["SHA256"];
     if (!shaFile) die("select the whole image set including the SHA256 file (the one you baked, e.g. in your g2tune-images folder).");
     const shaText = new TextDecoder().decode(new Uint8Array(await shaFile.arrayBuffer()));
-    const want = {};                               // name -> expected hash, from the SHA256 file
-    for (const line of shaText.split("\n")) {
-        const m = line.trim().match(/^([0-9a-fA-F]{64})\s+\*?(.+)$/);
-        if (m) want[m[2].replace(/^\.\//, "")] = m[1].toLowerCase();
-    }
+    const want = parseSha(shaText);                // name -> expected hash, from the SHA256 file
     for (const name of IMG_FILES) {
         if (!(name in want)) die(`${name} is not listed in the SHA256 file you picked \u2014 this is not the right image set.`);
         if (!picked[name]) die(`missing file: ${name}. Select all of: ${IMG_FILES.join(", ")} and SHA256.`);
@@ -403,6 +433,13 @@ async function run(name, fn) {
 async function init() {
     try { pkgVersion = (await (await fetch("VERSION", { cache: "no-store" })).text()).trim(); } catch (e) { /* shown as ? */ }
     $("pkg").textContent = pkgVersion;
+    // self-contained package: the radio images are bundled and auto-install with NACO, so hide the manual "Load radio images" picker
+    try { if (await fetchBinOpt("radio/SHA256")) {
+        const h = $("step3-h"); if (h) h.innerHTML = "Step 3 &middot; Radio images (bundled &mdash; installed automatically)";
+        for (const id of ["step3-lead", "step3-picker", "step3-note"]) { const el = $(id); if (el) el.style.display = "none"; }
+        const b = $("step3-bundled"); if (b) b.style.display = "";
+        const st = $("imgstate"); if (st) st.textContent = "bundled";
+    } } catch (e) { /* firmware-free build: keep the manual picker */ }
     if (!manager) { log("This browser has no WebUSB: use Chrome or Edge on a computer (not Safari or Firefox).", "err"); $("connect").disabled = true; return; }
     $("connect").onclick = () => run("connect", async () => { if (await connect()) { log("connected.", "ok"); await check(); } });
     $("disconnect").onclick = () => run("disconnect", async () => { const a = adb; adb = null; if (a) await a.close(); log("disconnected: the USB is free for adb or other pages.", "ok"); });

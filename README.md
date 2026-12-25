@@ -3,6 +3,10 @@
 Analog FPV reception on a rooted **DJI Goggles 2** (`e3t_zv900`, firmware V01.14 / `10.00.81.97`), on
 the goggles' own radio — no external hardware. **Receive only**; a power cycle restores stock.
 
+![NACO analog FPV decoded on the DJI Goggles 2's own screen](g2/assets/naco-g2-demo.gif)
+
+*Analog 5.8&nbsp;GHz FPV decoded and shown on the Goggles 2's own display — a clip from the built-in DVR.*
+
 > **Private repo.** It holds the owner's own DJI radio images under `g2/install/images/` for disaster
 > recovery only (kept out of shareable source tarballs by `.gitattributes`). DJI firmware and any
 > HDZero reference spec are never redistributed. Use only on goggles you own.
@@ -23,5 +27,7 @@ Or build the self-contained package (browser + adb installers):
 ```sh
 g2/install/make_release.sh /path/to/android-ndk/.../llvm/prebuilt/<host>/bin
 ```
+
+Or install from the browser (WebUSB) — **sign-in required**: <https://mediabox.nacofpv.com/vrx/g2>
 
 Licensed GPL-3.0 (see [`LICENSE`](LICENSE)); bundled OpenDJI is MIT.

@@ -73,9 +73,10 @@
     <p class="lead">NACO's radio patch is written for exactly firmware <b>V01.14 / 10.00.81.97</b> on a <b>rooted</b> Goggles 2, and the installer refuses anything else. Getting there is a one-time procedure, done from this same browser:</p>
     <ol class="steps">
       <li>Put the goggles on the rootable firmware <b>V01.05</b> and root them with <a href="https://twotoz.github.io/GxVRX/" target="_blank" rel="noopener">GxVRX</a> (WebUSB, Chrome).
-          GxVRX roots V01.05 only; it plants a marker (<code>/data/enable_uvc</code>) that survives the next update and keeps root.</li>
-      <li>With the marker in place, update to <b>V01.14</b> with <b>DJI Assistant 2 (Consumer)</b>, DJI's own PC tool. Keep the goggles charged and plugged in until it reboots.
-          The goggles then boot rooted on V01.14, with ADB on every power-up.</li>
+          GxVRX roots V01.05 only; it plants a marker (<code>/data/enable_uvc</code>) that survives the next update and keeps root.
+          <b>Don't power-cycle after GxVRX finishes</b> &mdash; close its tab and go straight to the update, or you lose root and have to redo it.</li>
+      <li>With the marker in place and <b>without rebooting first</b>, update to <b>V01.14</b> with <b>DJI Assistant 2 (Consumer)</b>, DJI's own PC tool. Keep the goggles charged and plugged in.</li>
+      <li><b>Expected during the update:</b> the goggles <b>reboot on their own</b>, then DJI Assistant <b>stays stuck at about 85%</b> &mdash; it never reaches 100%, because the rooted ADB path blocks its final handshake. Give it a minute or two, confirm the goggles rebooted, then disconnect and ignore Assistant (it sits at ~85% forever); the flash is done. The goggles now boot rooted on V01.14, with ADB on every power-up.</li>
       <li>Full step-by-step (backup, downgrade route, verification) is in the project's <code>G2-ROOT-AND-UPGRADE.md</code>. In step 3 below the page shows the build; V01.14 reports <code>10.00.81.97</code>.</li>
     </ol>
     <p class="note">This page and package contain no DJI firmware and can't hand you the V01.05 or V01.14 files. Get them from DJI Assistant 2. GxVRX is a separate community project; its own notice and instructions come first.</p>
@@ -94,15 +95,16 @@
     <p class="note">Chrome lists USB devices: pick the goggles (DJI, vendor <code>2CA3</code>) and Connect. If <code>adb</code> runs on this computer, stop it (<code>adb kill-server</code>): only one program can hold the goggles' USB. If the goggles aren't listed, they didn't boot rooted &mdash; redo step 1.</p>
   </div>
 
-  <div class="card">
-    <h2>Step 3 &middot; Radio images (your own &mdash; optional, needed for a live picture)</h2>
-    <p class="lead">NACO brings the radio up in <b>receive mode</b> by loading image files into the radio's RAM (a power cycle restores stock). Those images are <b>DJI firmware</b> and are <b>not</b> in this package. If you want a live picture, select the images <b>you baked from your own goggles</b> (the <code>cp_m1_plain.img</code>, <code>normal_adb_plain.img</code>, <code>info_plain.img</code>, <code>tune.bin</code> and <code>SHA256</code> from your image folder). They are verified here and pushed straight to the goggles over USB &mdash; nothing is uploaded anywhere.</p>
-    <div class="row">
+  <div class="card" id="step3card">
+    <h2 id="step3-h">Step 3 &middot; Radio images (your own &mdash; optional, needed for a live picture)</h2>
+    <p class="lead" id="step3-bundled" style="display:none">This package <b>includes the radio images</b> (baked from your own goggles). They install <b>automatically</b> when you press <b>Install</b> above &mdash; verified and pushed straight to the goggles over USB. Nothing is uploaded anywhere; the images stay in RAM only and a power cycle restores the stock radio. You don't need to do anything in this step.</p>
+    <p class="lead" id="step3-lead">NACO brings the radio up in <b>receive mode</b> by loading image files into the radio's RAM (a power cycle restores stock). Those images are <b>DJI firmware</b> and are <b>not</b> in this package. If you want a live picture, select the images <b>you baked from your own goggles</b> (the <code>cp_m1_plain.img</code>, <code>normal_adb_plain.img</code>, <code>info_plain.img</code>, <code>tune.bin</code> and <code>SHA256</code> from your image folder). They are verified here and pushed straight to the goggles over USB &mdash; nothing is uploaded anywhere.</p>
+    <div class="row" id="step3-picker">
       <input type="file" id="imgfiles" multiple>
       <button id="loadimg" class="needs">Load radio images</button>
       <span class="kv">&middot; radio images: <span id="imgstate">?</span></span>
     </div>
-    <p class="note">Skip this and the software still installs; NACO just won't start a picture until the images are present. The images stay in RAM only and are gone after a reboot. Only ever use images from goggles you own.</p>
+    <p class="note" id="step3-note">Skip this and the software still installs; NACO just won't start a picture until the images are present. The images stay in RAM only and are gone after a reboot. Only ever use images from goggles you own.</p>
   </div>
 
   <div class="card">
@@ -124,6 +126,25 @@
     </div>
     <p class="note">Holding the receive gain stops DJI's link search from stepping into its overloaded top gain (speckled fields). It uses a copy of <b>your own goggles'</b> calibration made in the browser &mdash; <code>/cali</code> is only read, never written, and a power cycle restores DJI's automatic gain. <b>&minus;50s</b> is the tested default (the setting this release was flown with: &minus;50&nbsp;dB held, with the highest rows at &minus;70&nbsp;dB), and it also selects sender mode <code>levw</code> for the colour. Pick <i>stock</i> to leave gain and sender mode to DJI's defaults.</p>
     <div id="barwrap"><div id="bar"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Step 5 &middot; Using NACO (no computer)</h2>
+    <p class="lead">Once it's installed you fly it from the goggles alone &mdash; the computer is only for installing. Every time:</p>
+    <ol class="steps">
+      <li><b>Power up</b> the goggles as usual; the stock menu comes up. Give it about a minute.</li>
+      <li><b>Hold the touchpad 3&nbsp;seconds.</b> NACO starts; the logo shows while the radio comes up (about 40&nbsp;seconds).</li>
+      <li><b>The picture appears</b> by itself when a feed is received. GVR records it to the SD card.</li>
+      <li><b>Tap the touchpad</b> for the menu; <b>hold 3&nbsp;seconds</b> again to leave NACO.</li>
+    </ol>
+    <ul class="sys" style="margin-top:4px">
+      <li><b>Tap</b> &mdash; open the menu; in the menu, apply the selected row</li>
+      <li><b>Swipe up / down</b> &mdash; choose a row</li>
+      <li><b>Swipe left / right</b> &mdash; change the value</li>
+      <li><b>Two-finger tap</b> &mdash; close the menu</li>
+      <li><b>Hold 3&nbsp;s</b> &mdash; start NACO when it's off, stop it when it's on</li>
+    </ul>
+    <p class="note"><b>Menu rows:</b> MODE (analog), BAND, CHANNEL (with its frequency), ASPECT (4:3 default with black side bars, or 16:9 stretched), GVR (recording to the SD card, on by default), and EXIT NACO. A fresh install starts at 4:3. A power cycle returns the goggles completely to stock.</p>
   </div>
 
   <div class="card">
