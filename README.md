@@ -30,4 +30,4 @@ g2/install/make_release.sh /path/to/android-ndk/.../llvm/prebuilt/<host>/bin
 
 Or install from the browser (WebUSB) — **sign-in required**: <https://mediabox.nacofpv.com/vrx/g2>
 
-Licensed GPL-3.0 (see [`LICENSE`](LICENSE)); bundled OpenDJI is MIT.
+Licensed GPL-3.0 (see [`LICENSE`](LICENSE)); third-party components keep their own licenses (`third_party/`, and each package's `LICENSES/`).
